@@ -1,0 +1,193 @@
+1
+import numpy as np
+from scipy.stats import norm
+a=([2,4,6,8,10,12,14])
+b=([20,30,40,60,70,80,90])
+print(np.mean(a))
+print(np.median(a))
+print(np.std(a))
+print(np.mean(b))
+print(np.median(b))
+print(np.std(b))
+
+prob=1-norm.cdf(75,np.mean(b),np.std(b))
+print(prob)
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+sns.histplot(b,bins=7,kde=True,color='blue')
+plt.show()
+
+plt.figure(figsize=(8, 6))
+plt.scatter(a,b,color='red',alpha=0.6)
+plt.grid(True)
+plt.show()
+
+2
+
+import pandas as pd
+import matplotlib.pyplot as plt
+data = {
+    "Student_ID": ["S1","S2","S3","S4","S5","S6","S7","S8","S9","S10"],
+    "Department": ["CSE","ECE","ME","CSE","EEE","CSE","ME","ECE","CSE","CSE"],
+    "Attendance": [85,92,78,70,88,75,68,80,45,32],
+    "Internal_Marks": [95,85,65,82,70,90,60,75,10,15]
+}
+
+df = pd.DataFrame(data)
+
+avg=df.groupby('Department')['Attendance'].mean()
+print(avg)
+plt.bar(avg.index,avg.values)
+
+plt.scatter(df['Attendance'],df['Internal_Marks'])
+plt.show()
+
+plt.boxplot(df['Internal_Marks'])
+plt.show()
+
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+data = {
+    'Student': ['Smitha', 'Raj', 'Ayushi', 'Aarav', 'Poorna'],
+    'Math': [85, 40, 75, 90, 60],
+    'Science': [90, 50, 80, 85, 70],
+    'English': [70, 60, 90, 75, 80],
+    'History': [80, 30, 60, 80, 90]
+}
+
+df = pd.DataFrame(data)
+df.set_index('Student',inplace=True)
+plt.figure(figsize=(10, 6))
+sns.heatmap(df, annot=False, cmap='YlGnBu',fmt='d')
+plt.show()
+
+
+3
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, accuracy_score
+
+data = {
+    "study": [2,4,6,8,10,5,7,9],
+    "attend": [65,70,75,80,90,72,78,85],
+    "marks": [45,55,65,78,90,60,70,85],
+    "placed": [0,0,1,1,1,0,1,1]
+}
+
+df = pd.DataFrame(data)
+
+plt.scatter(df['study'],df['marks'])
+plt.show()
+
+plt.scatter(df['attend'],df['marks'])
+plt.show()
+
+x=df[['study','attend']]
+y=df['marks']
+x_train,x_test,y_train,y_test=train_test_split(x,y,test_size=0.2,random_state=42)
+model=LinearRegression()
+model.fit(x_train,y_train)
+y_pred=model.predict(x_test)
+mse=mean_squared_error(y_test,y_pred)
+print(mse)
+n=np.array([[7,80]])
+pred=model.predict(n)
+print(pred[0])
+
+import seaborn as sns
+plt.figure(figsize=(6,4))
+sns.boxplot(x='placed',y='marks',data=df)
+plt.xticks([0,1],['not placed','placed'])
+plt.show()
+
+x=df[['study','attend','marks']]
+y=df['placed']
+model=LogisticRegression()
+model.fit(x,y)
+y_pred=model.predict(x)
+acc=accuracy_score(y,y_pred)
+print(acc*100)
+ns=[[6,78,68]]
+pred=model.predict(ns)
+prob=model.predict_proba(ns)
+print(f"placed{'Yes' if pred[0]==1 else 'No'}")
+print(prob[0][1])
+
+
+4
+
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+
+# Create the dataset
+data = {
+    'Contains_Offer': ['Yes', 'No', 'Yes', 'No', 'Yes', 'No'],
+    'Contains_Link': ['Yes', 'No', 'No', 'Yes', 'No', 'No'],
+    'Contains_Attachment': ['Yes', 'Yes', 'No', 'No', 'Yes', 'No'],
+    'Is_Spam': ['Spam', 'Not Spam', 'Spam', 'Not Spam', 'Spam', 'Not Spam']
+}
+df = pd.DataFrame(data)
+le=LabelEncoder()
+df_encoder=df.copy()
+for col in ['Contains_Offer','Contains_Link','Contains_Attachment','Is_Spam']:
+    df_encoder[col]=le.fit_transform(df[col])
+print(df_encoder)
+
+from sklearn.naive_bayes import BernoulliNB
+import numpy as np
+x=df_encoder[['Contains_Offer','Contains_Link','Contains_Attachment']]
+y=df_encoder['Is_Spam']
+model=BernoulliNB()
+model.fit(x,y)
+print("model trained")
+
+new=[[1,0,1]]
+pred=model.predict(new)
+result='Spam' if pred[0]==1 else 'Not spam'
+print(result)
+
+acc=model.score(x,y)
+print(acc*100)
+
+
+5
+
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+data = {
+    "Math": [78,65,88,55,92,70],
+    "Physics": [72,60,85,58,90,68],
+    "Chemistry": [75,62,82,60,88,72],
+    "Programming": [85,70,90,65,95,75],
+    "Aptitude": [80,68,86,62,90,74]
+}
+
+students = ["S1","S2","S3","S4","S5","S6"]
+df = pd.DataFrame(data, index=students)
+
+scaler=StandardScaler()
+scaled_data=scaler.fit_transform(df)
+
+pca=PCA(n_components=2)
+pca_data=pca.fit_transform(scaled_data)
+print(pca.explained_variance_ratio_)
+
+plt.scatter(pca_data[:,0],pca_data[:,1])
+for i in range(len(students)):
+  plt.text(pca_data[i,0],pca_data[i,1],students[i])
+plt.show()
+
+df['pc1']=pca_data[:,0]
+df['pc2']=pca_data[:,1]
+lower=df.sort_values(by='pc1',ascending=True)
+lower
